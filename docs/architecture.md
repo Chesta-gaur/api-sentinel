@@ -5,7 +5,7 @@
 1. A user configures an environment, endpoint, and test case through the FastAPI application.
 2. The runner combines the environment base URL with the endpoint path and builds a bounded HTTPX request.
 3. The assertion service checks the expected status and configured JSON properties.
-4. The service records a test run and its individual result in SQLite through SQLAlchemy.
+4. The service records a test run and its individual result in MySQL through SQLAlchemy.
 5. The API returns a concise result; the React dashboard will present the same information later.
 
 The runner is an outbound HTTP client, so target URL validation, timeouts, and secret redaction are core requirements.
@@ -38,3 +38,4 @@ Test suites are deferred until single and multi-test runs work. Do not store sec
 - Correctly report a passing response and a deliberate failure.
 - Persist and retrieve the run/result with status, duration, and failure reason.
 - Test assertion behavior without depending on a live third-party service.
+

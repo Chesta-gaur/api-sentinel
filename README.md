@@ -16,7 +16,7 @@ The first release is for local and explicitly authorized test APIs. It is not a 
 
 - Python, FastAPI, Pydantic
 - HTTPX for requests made by the test runner
-- SQLAlchemy with SQLite for the first local version
+- SQLAlchemy with MySQL
 - Pytest for tests of API Sentinel itself
 - React for the later dashboard
 
@@ -26,7 +26,7 @@ Requirements: Python 3.11 or newer and Git.
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r backend/requirements.txt
 uvicorn backend.app.main:app --reload
 ```
 
@@ -56,3 +56,4 @@ Only run checks against APIs you own or have permission to test. The runner will
 ## Status
 
 Day 1: scope, initial architecture, and data model drafted. Backend implementation is next.
+

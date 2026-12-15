@@ -4,3 +4,5 @@ httpx
 sqlalchemy
 pydantic-settings
 pytest
+PyMySQL
+python-dotenv
