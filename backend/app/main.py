@@ -1,5 +1,8 @@
 from fastapi import FastAPI
+
 from app.api.health import router as health_router
+from app.api.environments import router as environment_router
+
 
 app = FastAPI(
     title="API Sentinel",
@@ -10,9 +13,13 @@ app = FastAPI(
 
 @app.get("/")
 def root():
+
     return {
         "message": "Welcome to API Sentinel",
         "status": "running"
     }
 
+
 app.include_router(health_router)
+
+app.include_router(environment_router)

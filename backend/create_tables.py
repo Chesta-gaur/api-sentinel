@@ -6,4 +6,4 @@ from app.models import Environment, APIEndpoint, TestCase
 
 Base.metadata.create_all(bind=engine)
 
-print("All database tables created successfully!")
+print("All database tables created successfully!")  
