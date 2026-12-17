@@ -1,9 +1,9 @@
 from app.database.base import Base
 from app.database.connection import engine
 
-# Import models so SQLAlchemy registers them
-from app.models.environment import Environment
+# Register all models
+from app.models import Environment, APIEndpoint, TestCase
 
 Base.metadata.create_all(bind=engine)
 
-print("Database tables created successfully!")
+print("All database tables created successfully!")
