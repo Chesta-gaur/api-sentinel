@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.api.health import router as health_router
 from app.api.environments import router as environment_router
+from app.api.api_endpoints import router as api_endpoint_router
 
 
 app = FastAPI(
@@ -23,3 +24,5 @@ def root():
 app.include_router(health_router)
 
 app.include_router(environment_router)
+
+app.include_router(api_endpoint_router)
