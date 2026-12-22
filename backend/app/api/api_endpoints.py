@@ -42,7 +42,12 @@ def create_api_endpoint(
         name=endpoint_data.name,
         method=endpoint_data.method,
         url=endpoint_data.url,
-        description=endpoint_data.description
+        description=endpoint_data.description,
+        headers=endpoint_data.headers,
+        query_params=endpoint_data.query_params,
+        request_body=endpoint_data.request_body,
+        auth_type=endpoint_data.auth_type,
+        auth_config=endpoint_data.auth_config
     )
 
     # Save to database
