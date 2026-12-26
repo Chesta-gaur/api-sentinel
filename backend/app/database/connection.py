@@ -6,11 +6,12 @@ from app.database.base import Base
 
 engine = create_engine(
     DATABASE_URL,
-    echo=True
+    echo=False,
+    pool_pre_ping=True,
 )
 
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
-    bind=engine
+    bind=engine,
 )

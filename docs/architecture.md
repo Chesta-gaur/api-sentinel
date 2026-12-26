@@ -1,41 +1,44 @@
-# Initial architecture and data model
+# Current API Sentinel architecture
 
 ## Request flow
 
-1. A user configures an environment, endpoint, and test case through the FastAPI application.
-2. The runner combines the environment base URL with the endpoint path and builds a bounded HTTPX request.
-3. The assertion service checks the expected status and configured JSON properties.
-4. The service records a test run and its individual result in MySQL through SQLAlchemy.
-5. The API returns a concise result; the React dashboard will present the same information later.
+1. React sends JSON requests to the FastAPI routes through the shared Axios client.
+2. FastAPI validates request and response data with Pydantic schemas and uses a SQLAlchemy session for database work.
+3. For an execution request, the test-run service loads the case, endpoint, and environment.
+4. The execution service validates that the environment is enabled and that its configured hostname is in the environment allowlist. It then builds the request, resolves configured authentication secrets from process environment variables, and calls the target with HTTPX.
+5. The assertion service compares the HTTP status, selected expected JSON values, headers, and optional response-time limit.
+6. The test-run service commits one TestRun and one TestResult per executed case in a database transaction.
+7. React displays the response and dashboard statistics; history and report routes read the persisted records.
 
-The runner is an outbound HTTP client, so target URL validation, timeouts, and secret redaction are core requirements.
+## Main relationships
 
-## MVP entities
+| Relationship | Meaning |
+| --- | --- |
+| Environment 1-to-many APIEndpoint | A target environment may expose multiple registered API paths. |
+| APIEndpoint 1-to-many TestCase | One request definition can have multiple expected scenarios. |
+| TestSuite many-to-many TestCase | `test_suite_cases` stores which cases belong to each suite. |
+| TestRun 1-to-many TestResult | A run has one saved result for every case it executes. |
+| TestCase 1-to-many TestResult | A case can have results in many historical runs. |
 
-| Entity | Key fields | Relationship / purpose |
-|---|---|---|
-| Environment | id, name, base_url, created_at | Has endpoints and identifies a target base URL such as local or development. |
-| ApiEndpoint | id, environment_id, name, path, method, enabled | Belongs to an environment; stores endpoint details without embedding a full URL in each test. |
-| TestCase | id, endpoint_id, name, request_headers, query_params, request_body, expected_status, json_checks, timeout_seconds, enabled | Belongs to an endpoint; holds request inputs and expected response conditions. |
-| TestRun | id, environment_id, started_at, finished_at, outcome | One execution event, initially for one or more selected test cases. |
-| TestResult | id, run_id, test_case_id, outcome, actual_status, response_time_ms, failure_reason, completed_at | One test case outcome in a run. Never store full sensitive request headers. |
+## Main tables
 
-Relationships: Environment 1-to-many ApiEndpoint; ApiEndpoint 1-to-many TestCase; Environment 1-to-many TestRun; TestRun 1-to-many TestResult; TestCase 1-to-many TestResult.
+- `environments`: base URL, allowed hostnames, enabled state, and description.
+- `api_endpoints`: environment foreign key, HTTP method, relative path, request configuration, and authentication references.
+- `test_cases`: endpoint foreign key and response expectations.
+- `test_suites`: name and description.
+- `test_suite_cases`: many-to-many suite/case membership.
+- `test_runs`: name, status, counts, and start/completion timestamps.
+- `test_results`: case/run foreign keys, pass/fail status, expected/actual status codes, response time, sanitized JSON response, and failure detail.
 
-Test suites are deferred until single and multi-test runs work. Do not store secrets as plain text in this MVP; begin with non-secret headers and document secure secret handling as a future extension.
+## Security boundaries and known gaps
 
-## Initial assertions
+- Test execution uses an explicitly registered environment and exact hostname allowlist.
+- Plain HTTP is limited to localhost; redirects are disabled and requests have a timeout.
+- The runner resolves the configured hostname and rejects non-public IP addresses except local loopback. The HTTP client resolves the hostname again, so DNS rebinding needs network-level egress restrictions for full protection.
+- Common secret-looking response fields are redacted before returning or persisting result data. Credentials are referenced by environment-variable names.
+- Response downloads are not yet streamed with a maximum byte limit. Add this before using the runner with untrusted or large-response targets.
+- `Base.metadata.create_all()` creates missing tables but does not migrate existing table columns. Alembic is a planned improvement.
 
-- Expected HTTP status code.
-- Required JSON property paths and optional expected values.
-- Request success within the configured timeout.
-- Response duration recorded in milliseconds.
+## Testing approach
 
-## First milestone acceptance criteria
-
-- Create an endpoint and a test case using the application's API.
-- Execute the test against a local demo API.
-- Correctly report a passing response and a deliberate failure.
-- Persist and retrieve the run/result with status, duration, and failure reason.
-- Test assertion behavior without depending on a live third-party service.
-
+Pytest tests API Sentinel using FastAPI TestClient, an isolated in-memory SQLite database, and mocked HTTPX target requests. Tests therefore do not depend on live external APIs or the configured MySQL database.

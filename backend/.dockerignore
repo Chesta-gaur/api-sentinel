@@ -1,0 +1,9 @@
+# Keep local settings and generated files out of the Docker build context.
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

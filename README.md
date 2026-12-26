@@ -48,28 +48,86 @@ HTTPX executes the APIs registered in API Sentinel. Pytest exercises API Sentine
 ```text
 api-sentinel/
 ├── backend/
+│   ├── __init__.py
 │   ├── app/
-│   │   ├── api/              # Health, environment, endpoint, case, suite, run, report routes
-│   │   ├── core/             # Settings
-│   │   ├── database/         # SQLAlchemy engine, base, and session
-│   │   ├── models/           # Relational database models
-│   │   ├── schemas/          # API request and response validation
-│   │   ├── services/         # Execution, assertions, run persistence
+│   │   ├── __init__.py
+│   │   ├── api/
+│   │   │   ├── __init__.py
+│   │   │   ├── api_endpoints.py
+│   │   │   ├── dashboard.py
+│   │   │   ├── environments.py
+│   │   │   ├── health.py
+│   │   │   ├── test_cases.py
+│   │   │   ├── test_results.py
+│   │   │   ├── test_runs.py
+│   │   │   └── test_suites.py
+│   │   ├── core/
+│   │   │   ├── __init__.py
+│   │   │   └── config.py
+│   │   ├── database/
+│   │   │   ├── __init__.py
+│   │   │   ├── base.py
+│   │   │   ├── connection.py
+│   │   │   └── session.py
+│   │   ├── models/
+│   │   │   ├── __init__.py
+│   │   │   ├── api_endpoint.py
+│   │   │   ├── environment.py
+│   │   │   ├── test_case.py
+│   │   │   ├── test_result.py
+│   │   │   ├── test_run.py
+│   │   │   └── test_suite.py
+│   │   ├── schemas/
+│   │   │   ├── api_endpoint.py
+│   │   │   ├── environment.py
+│   │   │   ├── test_case.py
+│   │   │   ├── test_result.py
+│   │   │   ├── test_run.py
+│   │   │   └── test_suite.py
+│   │   ├── services/
+│   │   │   ├── assertion_service.py
+│   │   │   ├── execution_service.py
+│   │   │   └── test_run_service.py
 │   │   └── main.py
-│   ├── tests/                # Isolated backend tests
+│   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_assertions.py
+│   │   ├── test_environment_dashboard.py
+│   │   ├── test_execution_config.py
+│   │   ├── test_test_cases.py
+│   │   └── test_test_suites.py
+│   ├── .dockerignore
+│   ├── .env.example
 │   ├── Dockerfile
 │   ├── create_tables.py
-│   ├── requirements.txt
-│   └── .env.example
+│   └── requirements.txt
 ├── frontend/
-│   ├── src/api/              # Axios client
-│   ├── src/pages/            # Dashboard and workflow pages
-│   ├── src/components/       # Shared UI
+│   ├── src/
+│   │   ├── api/client.js
+│   │   ├── components/ui.jsx
+│   │   ├── pages/
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Endpoints.jsx
+│   │   │   ├── Environments.jsx
+│   │   │   ├── History.jsx
+│   │   │   ├── Reports.jsx
+│   │   │   ├── Suites.jsx
+│   │   │   └── TestCases.jsx
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .dockerignore
+│   ├── .env.example
 │   ├── Dockerfile
-│   └── package.json
-├── docs/
-├── docker-compose.yml
+│   ├── index.html
+│   ├── nginx.conf
+│   ├── package.json
+│   ├── pnpm-lock.yaml
+│   └── vite.config.js
+├── docs/architecture.md
 ├── .env.example
+├── .gitignore
+├── docker-compose.yml
 └── README.md
 ```
 
@@ -172,9 +230,9 @@ Current result: **25 passed**. The suite uses temporary in-memory SQLite and moc
 
 ## Next steps
 
-1. Install a supported Node.js distribution and pnpm 11.25.0, then run `pnpm install --frozen-lockfile` and `pnpm build` in `frontend`.
+1. Start both local services and verify that environment, endpoint, case, execution, suite, history, and report workflows work together in a browser.
 2. Launch backend and frontend; exercise create, execute, and history flows in the browser.
-3. Test Docker Compose on a machine with Docker, initialize tables, and verify service health.
+3. Test Docker Compose on a machine with Docker and verify database, backend, and frontend health.
 4. Add streaming response-size limits and network-level egress controls for stronger SSRF protection.
 5. Add Alembic migrations and capture real application screenshots for the portfolio.
 
